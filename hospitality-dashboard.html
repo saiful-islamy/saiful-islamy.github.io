@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hospitality Performance Dashboard · Saiful Islam</title>
+<meta name="description" content="Hospitality performance dashboard by Saiful Islam: revenue, labour cost and productivity KPIs on labelled sample data, with hospitality operations experience."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f4ef;--surface:#ffffff;--surface2:#f0ede7;--border:#e2ddd6;--text:#1a1814;--muted:#6b6660;--faint:#9b9790;--accent:#b84a1e;--accent2:#1e4d6b;--r:0.5rem;--r-full:9999px;--max:1000px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;font-size:1rem;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:min(calc(100% - 2.5rem),var(--max));margin-inline:auto}
+.nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;gap:1rem;flex-wrap:wrap}
+.logo{font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.back-link{font-family:'DM Mono',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.back-link:hover{color:var(--text);text-decoration:none}
+.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--border)}
+.tag{font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin-bottom:1rem}
+h1{font-family:'Lora',serif;font-size:clamp(1.9rem,4vw,2.7rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin-bottom:1rem}
+.lead{color:var(--muted);max-width:60ch;margin-bottom:1.5rem}
+.notice{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:1rem 1.25rem;font-size:.9rem;color:var(--muted)}
+.notice strong{color:var(--text);font-weight:500}
+section{padding:2.5rem 0}
+h2{font-family:'Lora',serif;font-size:1.4rem;font-weight:600;margin-bottom:.5rem}
+.section-lead{color:var(--muted);font-size:.93rem;margin-bottom:1.25rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:2rem}
+.kpi{background:var(--surface);padding:1.25rem 1rem}
+.kpi-n{font-family:'Lora',serif;font-size:1.7rem;font-weight:700;color:var(--accent);line-height:1.1;margin-bottom:.3rem}
+.kpi-l{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);line-height:1.4}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem}
+.card.wide{grid-column:span 2}
+.card h3{font-size:.95rem;font-weight:500;margin-bottom:.2rem}
+.card p{font-size:.82rem;color:var(--muted);margin-bottom:.75rem}
+.chart-box{position:relative;height:260px}
+
+/* Experience */
+.exp-top{background:var(--text);color:var(--bg);border-radius:1rem;padding:1.75rem 1.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.exp-role{font-family:'Lora',serif;font-size:1.5rem;font-weight:700;line-height:1.2}
+.exp-org{font-family:'DM Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-top:.35rem}
+.exp-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;padding:.4rem .85rem;border-radius:9999px;background:rgba(255,255,255,.1)}
+.exp-tag i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block}
+.exp-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem}
+.exp-kpi{background:var(--surface);padding:1.25rem 1.1rem}
+.exp-kpi-n{font-family:'Lora',serif;font-size:1.65rem;font-weight:700;color:var(--accent);line-height:1.1;margin-bottom:.35rem}
+.exp-kpi-l{font-family:'DM Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);line-height:1.45}
+.exp-track{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+.exp-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:var(--r);padding:1.25rem 1.1rem}
+.exp-card:nth-child(even){border-top-color:var(--accent2)}
+.exp-step{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;color:var(--faint);margin-bottom:.6rem}
+.exp-card h3{font-family:'Lora',serif;font-size:1rem;font-weight:600;margin-bottom:.5rem;line-height:1.3}
+.exp-card p{font-size:.84rem;color:var(--muted);line-height:1.6}
+
+/* Methods */
+.method{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1rem}
+.method summary{cursor:pointer;font-weight:500;font-size:.95rem;list-style:none}
+.method summary::-webkit-details-marker{display:none}
+.method summary::after{content:'+';float:right;color:var(--accent);font-size:1.1rem;line-height:1}
+.method[open] summary::after{content:'−'}
+.defs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.def{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.1rem}
+.def strong{display:block;font-weight:500;margin-bottom:.25rem}
+.def span{font-size:.88rem;color:var(--muted)}
+.btn{display:inline-block;margin-top:.5rem;padding:.6rem 1.2rem;border-radius:var(--r-full);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.85rem;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:1.5rem 0;font-size:.82rem;color:var(--faint)}
+
+@media(max-width:900px){.exp-track{grid-template-columns:1fr 1fr}.exp-kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.charts,.defs{grid-template-columns:1fr}.card.wide{grid-column:span 1}}
+@media(max-width:560px){.exp-track{grid-template-columns:1fr}}
+
+.exp-company{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:.9rem;color:var(--muted)}
+.exp-company b{color:var(--text);font-weight:500}
+.exp-company .sep{width:1px;height:1rem;background:var(--border)}
+.exp-h3{font-family:'DM Mono',monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);margin:2rem 0 1rem}
+.exp-card{transition:transform 180ms ease,box-shadow 180ms ease}
+.exp-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,24,20,.08)}
+@media(max-width:560px){.exp-kpis{grid-template-columns:repeat(2,1fr)}}
+
+.exp-top{color:var(--bg)}
+.exp-top .exp-org{opacity:.75}
+.exp-tag{color:var(--bg)}
+.sample-top{background:var(--accent2);color:#ffffff;border-radius:1rem;padding:1.75rem 1.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.sample-top .exp-role{color:#ffffff}
+.sample-top .exp-org{opacity:.8;text-transform:none;letter-spacing:.01em;font-family:'DM Sans',sans-serif;font-size:.92rem;max-width:60ch;margin-top:.5rem;line-height:1.5}
+.sample-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;padding:.4rem .85rem;border-radius:9999px;background:rgba(255,255,255,.18);color:#ffffff;white-space:nowrap}
+
+/* Eye-catching banners with explicit light text */
+.exp-top{background:linear-gradient(135deg,#0f766e 0%,#14b8a6 100%);color:#ffffff;box-shadow:0 10px 30px rgba(15,118,110,.25)}
+.exp-top .exp-role,.exp-top .exp-org{color:#ffffff}
+.exp-top .exp-org{opacity:.9}
+.exp-top .exp-tag{background:rgba(255,255,255,.22);color:#ffffff}
+.exp-top .exp-tag i{background:#fde047}
+.sample-top{background:linear-gradient(135deg,#be185d 0%,#f97316 100%);color:#ffffff;box-shadow:0 10px 30px rgba(190,24,93,.22)}
+.sample-top .exp-role{color:#ffffff}
+.sample-top .exp-org{color:#ffffff;opacity:.92}
+.sample-top .sample-tag{background:rgba(255,255,255,.22);color:#ffffff}
+.exp-kpi-n{color:#0f766e}
+.sample-top + .kpis .kpi-n{color:#be185d}
+
+/* Professional palette: uses the portfolio's own navy and rust, no gradients */
+.exp-top{background:#1e4d6b;color:#ffffff;box-shadow:none;border-radius:var(--r)}
+.exp-top .exp-role,.exp-top .exp-org{color:#ffffff}
+.exp-top .exp-org{opacity:.8}
+.exp-top .exp-tag{background:rgba(255,255,255,.12);color:#ffffff;border:1px solid rgba(255,255,255,.25)}
+.exp-top .exp-tag i{background:#22c55e}
+.sample-top{background:#1a1814;color:#ffffff;box-shadow:none;border-radius:var(--r)}
+.sample-top .exp-role{color:#ffffff}
+.sample-top .exp-org{color:#ffffff;opacity:.8}
+.sample-top .sample-tag{background:rgba(255,255,255,.12);color:#ffffff;border:1px solid rgba(255,255,255,.25)}
+.exp-kpi-n{color:#1e4d6b}
+.sample-top + .kpis .kpi-n{color:#b84a1e}
+
+/* Light, soft look: pale tinted banners with coloured accents, no solid blocks */
+.exp-top{background:#eef4f8;color:#1e4d6b;box-shadow:0 6px 24px rgba(30,77,107,.08);border:1px solid #d6e4ee;border-left:5px solid #1e4d6b;border-radius:var(--r)}
+.exp-top .exp-role{color:#1e4d6b}
+.exp-top .exp-org{color:#4a6a7d;opacity:1}
+.exp-top .exp-tag{background:#ffffff;color:#1e4d6b;border:1px solid #d6e4ee}
+.exp-top .exp-tag i{background:#22c55e}
+.sample-top{background:#fbf3ef;color:#7a2e12;box-shadow:0 6px 24px rgba(184,74,30,.08);border:1px solid #f1d9cc;border-left:5px solid #b84a1e;border-radius:var(--r)}
+.sample-top .exp-role{color:#7a2e12}
+.sample-top .exp-org{color:#8a5a48;opacity:1}
+.sample-top .sample-tag{background:#ffffff;color:#7a2e12;border:1px solid #f1d9cc}
+.exp-kpis,.kpis{background:#e9eef2}
+.exp-kpi{background:#ffffff}
+.exp-kpi-n{color:#1e4d6b}
+.sample-top + .kpis .kpi-n{color:#b84a1e}
+.kpi{background:#ffffff}
+
+/* Timeline: November 2024 to December 2026, 26 months */
+.tl{background:#ffffff;border:1px solid #e2ddd6;border-radius:var(--r);padding:1.25rem 1.25rem 2.6rem;margin-bottom:1.25rem}
+.tl-head{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:#6b6660;margin-bottom:.9rem}
+.tl-bar{position:relative;display:flex;gap:3px}
+.tl-m{flex:1;height:12px;border-radius:3px;background:#1e4d6b;opacity:.85}
+.tl-m.alt{background:#5b8aa3}
+.tl-tick{position:absolute;top:-6px;bottom:-6px;width:1px;background:#b84a1e}
+.tl-lbl{position:absolute;top:calc(100% + 8px);font-family:'DM Mono',monospace;font-size:.66rem;color:#6b6660;white-space:nowrap;transform:translateX(-50%)}
+.tl-lbl.start{transform:none}
+.tl-lbl.end{transform:translateX(-100%)}
+
+/* Skills, coffee and analytics panels: light style */
+.pn{background:#ffffff;border:1px solid #e2ddd6;border-radius:var(--r);padding:1.25rem 1.35rem;margin-bottom:1.25rem}
+.pn-title{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:#6b6660;margin-bottom:.9rem}
+.pn-group{margin-bottom:1rem}
+.pn-group:last-child{margin-bottom:0}
+.pn-group h4{font-size:.8rem;font-weight:500;color:#1a1814;margin-bottom:.45rem}
+.pn-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.pn-tag{font-size:.78rem;padding:.3rem .7rem;border-radius:9999px;background:#eef4f8;color:#1e4d6b;border:1px solid #d6e4ee}
+.pn-tag.rust{background:#fbf3ef;color:#7a2e12;border-color:#f1d9cc}
+.pn-list{list-style:none}
+.pn-list li{position:relative;padding:.4rem 0 .4rem 1.1rem;font-size:.9rem;color:#6b6660;line-height:1.6}
+.pn-list li::before{content:'';position:absolute;left:0;top:.95rem;width:.4rem;height:.4rem;border-radius:50%;background:#b84a1e}
+.pn-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.pn p{font-size:.92rem;color:#6b6660;line-height:1.7;margin-bottom:.75rem}
+.pn p:last-child{margin-bottom:0}
+@media(max-width:800px){.pn-cols{grid-template-columns:1fr}}
+
+/* Timeline fix: exact positions, labels alternate above and below the bar */
+.tl{padding:2.4rem 1.25rem 2.6rem}
+.tl-wrap{position:relative;height:14px}
+.tl-bar{position:absolute;inset:0;display:flex;gap:0}
+.tl-m{flex:1;height:14px;background:#1e4d6b;border-right:2px solid #ffffff;opacity:.9}
+.tl-m:last-child{border-right:none}
+.tl-m.alt{background:#5b8aa3}
+.tl-tick{position:absolute;top:-6px;height:26px;width:2px;background:#b84a1e;transform:translateX(-1px)}
+.tl-lbl{position:absolute;font-family:'DM Mono',monospace;font-size:.68rem;color:#1a1814;white-space:nowrap}
+.tl-lbl.below{top:calc(100% + 12px)}
+.tl-lbl.above{bottom:calc(100% + 12px)}
+.tl-lbl.right{transform:translateX(-100%)}
+
+/* Timeline label fix: left-align at each tick, stagger above and below the bar */
+.tl-wrap{position:relative;height:14px;margin:2.6rem 0 2.6rem}
+.tl-head{margin-bottom:0}
+.tl-lbl{transform:none;top:auto;bottom:auto;white-space:nowrap}
+.tl-lbl.below{top:calc(100% + 10px);bottom:auto}
+.tl-lbl.above{top:auto;bottom:calc(100% + 10px)}
+.tl-lbl.right{transform:translateX(-100%)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <div class="logo">Saiful<span>.</span></div>
+    <a class="back-link" href="index.html">← Back to portfolio</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag">Hospitality analytics · Dashboard</div>
+    <h1>Hospitality Performance Dashboard</h1>
+    <p class="lead">How I would track revenue, labour cost and productivity for a hospitality venue, with the KPI logic shown so it can be checked and reused.</p>
+    <div class="notice"><strong>Sample data.</strong> The charts and headline KPIs use assumed figures generated for this project. They are not from any employer and should not be read as real business performance.</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section style="padding-top:2.5rem">
+  <h2>Hospitality operations experience</h2>
+  <p class="section-lead">The hospitality role behind the KPIs in this dashboard.</p>
+
+  <div class="exp-top">
+    <div>
+      <div class="exp-role">Assistant Manager</div>
+      <div class="exp-org">Experience in hospitality operations</div>
+    </div>
+    <div class="exp-tag"><i></i>Current role</div>
+  </div>
+
+  <div class="exp-company">
+    <span><b>Daisy Green Collection</b></span>
+    <span class="sep"></span>
+    <span>London, UK</span>
+    <span class="sep"></span>
+    <span>November 2024 to December 2026</span>
+    <span class="sep"></span>
+    <span>26 months</span>
+  </div>
+
+  
+  <div class="tl">
+    <div class="tl-head">Timeline · 26 months, November 2024 to December 2026</div>
+    <div class="tl-wrap">
+      <div class="tl-bar"><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m alt"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div><div class="tl-m"></div></div>
+      <div class="tl-tick" style="left:7.6923%"></div>
+      <div class="tl-tick" style="left:53.8462%"></div>
+      <div class="tl-lbl below" style="left:0%">Nov 2024</div>
+      <div class="tl-lbl above" style="left:7.6923%">Jan 2025</div>
+      <div class="tl-lbl below" style="left:53.8462%">Jan 2026</div>
+      <div class="tl-lbl above right" style="left:100%">Dec 2026</div>
+    </div>
+  </div>
+  <div class="exp-kpis">
+    <div class="exp-kpi"><div class="exp-kpi-n">26</div><div class="exp-kpi-l">Months at Daisy Green</div></div>
+    <div class="exp-kpi"><div class="exp-kpi-n">45,000+</div><div class="exp-kpi-l">Coffees prepared</div></div>
+    <div class="exp-kpi"><div class="exp-kpi-n">100+</div><div class="exp-kpi-l">Covers served daily</div></div>
+    <div class="exp-kpi"><div class="exp-kpi-n">10</div><div class="exp-kpi-l">Team members on rotas</div></div>
+    <div class="exp-kpi"><div class="exp-kpi-n">50+</div><div class="exp-kpi-l">Events coordinated</div></div>
+  </div>
+
+  <div class="exp-h3">What I did</div>
+  <div class="exp-track">
+    <div class="exp-card">
+      <div class="exp-step">01 · Operate</div>
+      <h3>Daily operations</h3>
+      <p>Manage efficient daily operations at a high-volume venue generating £5,000 to £10,000 in daily sales.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-step">02 · Plan</div>
+      <h3>Performance and rotas</h3>
+      <p>Monitor sales, labour and service performance, effectively managing weekly rotas for a team of 10.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-step">03 · Serve</div>
+      <h3>Beverage and front-of-house</h3>
+      <p>Supervise beverage, coffee and front-of-house service, 45,000+ coffees prepared, served 100+ covers daily.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-step">04 · Develop</div>
+      <h3>Hiring and training</h3>
+      <p>Interview candidates, recommend shortlisted applicants to the AGM and train new team members.</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-step">05 · Control</div>
+      <h3>Stock and events</h3>
+      <p>Manage stock levels and wastage; coordinate 50+ corporate and private events for up to 150 guests.</p>
+    </div>
+  </div>
+</section>
+
+
+<section style="padding-top:0">
+  <div class="pn">
+    <div class="pn-title">Skills from my CV</div>
+    <div class="pn-group">
+      <h4>Hospitality operations</h4>
+      <div class="pn-tags">
+        <span class="pn-tag">Daily operations</span>
+        <span class="pn-tag">Service standards</span>
+        <span class="pn-tag">Opening procedures</span>
+        <span class="pn-tag">Shift management</span>
+      </div>
+    </div>
+    <div class="pn-group">
+      <h4>Team leadership</h4>
+      <div class="pn-tags">
+        <span class="pn-tag">Staff scheduling</span>
+        <span class="pn-tag">Recruitment support</span>
+        <span class="pn-tag">Team coordination</span>
+        <span class="pn-tag">Coaching and supervision</span>
+      </div>
+    </div>
+    <div class="pn-group">
+      <h4>Commercial management</h4>
+      <div class="pn-tags">
+        <span class="pn-tag rust">Commercial awareness</span>
+        <span class="pn-tag rust">Cost efficiency</span>
+        <span class="pn-tag rust">Resource planning</span>
+      </div>
+    </div>
+    <div class="pn-group">
+      <h4>Systems and reporting</h4>
+      <div class="pn-tags">
+        <span class="pn-tag rust">EPOS systems</span>
+        <span class="pn-tag rust">Advanced Excel</span>
+        <span class="pn-tag rust">Power BI</span>
+        <span class="pn-tag rust">SQL</span>
+        <span class="pn-tag rust">KPI reporting</span>
+      </div>
+    </div>
+  </div>
+
+    <div class="pn">
+    <div class="pn-title">Where analytics meets operations</div>
+    <div class="pn-cols">
+      <div>
+        <p>The KPIs in this dashboard use the same method as my analytics work: define the measure, calculate it from the data, then check the result before drawing a conclusion.</p>
+        <p>At Eastern Bank Ltd I used SQL to analyse transactions for fraud investigations, and the same habit of checking the data first applies to labour and sales figures.</p>
+      </div>
+      <div>
+        <p>My dissertation applied XGBoost and logistic regression to World Bank Findex 2021 data, covering 71,000+ records across 144 countries.</p>
+        <p>Hospitality operations generate the same kind of data, which is why I built this dashboard to show how I would track them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="sample-top">
+    <div>
+      <div class="exp-role">Sample performance data</div>
+      <div class="exp-org">Illustrative KPIs and charts for a café-restaurant operation, built around the metrics I monitored as Assistant Manager at Daisy Green Collection. These are not figures from the company or any employer.</div>
+    </div>
+    <div class="sample-tag">Illustrative</div>
+  </div>
+
+<section style="padding-top:0">
+  <h3 class="exp-h3" style="margin-top:0">Headline KPIs</h3>
+  <p class="section-lead">Sample data, 26 months (November 2024 to December 2026). Values are calculated from the dataset below.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-n" id="kpiRevenue">–</div><div class="kpi-l">Total revenue</div></div>
+    <div class="kpi"><div class="kpi-n" id="kpiLabour">–</div><div class="kpi-l">Labour cost % of revenue</div></div>
+    <div class="kpi"><div class="kpi-n" id="kpiRph">–</div><div class="kpi-l">Revenue per labour hour</div></div>
+    <div class="kpi"><div class="kpi-n" id="kpiCph">–</div><div class="kpi-l">Covers per labour hour</div></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <h2>Revenue and labour trends</h2>
+  <p class="section-lead">Sample data. Monthly revenue against labour cost, and labour cost as a share of revenue.</p>
+  <div class="charts">
+    <div class="card wide">
+      <h3>Monthly revenue and labour cost</h3>
+      <p>Revenue rises into the December peak while labour cost follows demand.</p>
+      <div class="chart-box"><canvas id="chartRevenue"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Labour cost as % of revenue</h3>
+      <p>Compared with a 32% planning target.</p>
+      <div class="chart-box"><canvas id="chartLabourPct"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Revenue per labour hour</h3>
+      <p>Revenue generated for each paid labour hour.</p>
+      <div class="chart-box"><canvas id="chartRph"></canvas></div>
+    </div>
+    <div class="card wide">
+      <h3>Covers per labour hour by service period</h3>
+      <p>Sample data. Shows where staffing is most and least productive.</p>
+      <div class="chart-box"><canvas id="chartShift"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <details class="method">
+    <summary>How the KPIs are calculated</summary>
+    <div class="defs">
+      <div class="def"><strong>Labour cost %</strong><span>Labour cost divided by revenue, multiplied by 100, for the same period.</span></div>
+      <div class="def"><strong>Revenue per labour hour</strong><span>Total revenue divided by total paid labour hours in the period.</span></div>
+      <div class="def"><strong>Covers per labour hour</strong><span>Number of covers served divided by total paid labour hours.</span></div>
+      <div class="def"><strong>Labour cost</strong><span>Labour hours multiplied by an assumed average hourly cost of £14.50.</span></div>
+    </div>
+  </details>
+  <button class="btn" id="downloadCsv">Download the sample data (CSV)</button>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Sample data for the charts · Built by Saiful Islam · <a href="index.html">Portfolio</a></div>
+</footer>
+
+<script>
+// Deterministic sample data so every visitor sees the same figures
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry32(2026);
+
+// 26 calendar months, November 2024 to December 2026 inclusive
+const calMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthLabels = [];
+{ let y = 2024, m = 10;
+  for (let i = 0; i < 26; i++) {
+    monthLabels.push(calMonths[m] + ' ' + String(y).slice(2));
+    m++; if (m === 12) { m = 0; y++; }
+  } }
+// Seasonal uplift by calendar month (Jan = index 0)
+const seasonal = [0,-2000,1000,2500,3000,4000,5500,5000,3500,2000,4500,8000];
+const HOURLY_COST = 14.5;
+
+const monthly = monthLabels.map((label, i) => {
+  const calIdx = (10 + i) % 12;
+  const revenue = Math.round(52000 + i*900 + seasonal[calIdx] + (rnd()-0.5)*4000);
+  const revPerHour = 42 + (rnd()-0.5)*6;
+  const labourHours = Math.round(revenue / revPerHour);
+  const labourCost = Math.round(labourHours * HOURLY_COST);
+  const covers = Math.round(revenue / 18 * (1 + (rnd()-0.5)*0.08));
+  return {
+    month: label, revenue, labourHours, labourCost, covers,
+    labourPct: labourCost / revenue * 100,
+    revPerHour: revenue / labourHours,
+    coversPerHour: covers / labourHours
+  };
+});
+
+const shiftNames = ['Breakfast','Lunch','Afternoon','Evening'];
+const shifts = shiftNames.map((name, i) => {
+  const base = [1.9, 2.5, 1.6, 1.8][i];
+  return { name, coversPerHour: +(base + (rnd()-0.5)*0.3).toFixed(2) };
+});
+
+const gbp = new Intl.NumberFormat('en-GB', { style:'currency', currency:'GBP', maximumFractionDigits:0 });
+const sum = k => monthly.reduce((a,r) => a + r[k], 0);
+const totalRevenue = sum('revenue');
+const totalHours = sum('labourHours');
+const totalLabour = sum('labourCost');
+const totalCovers = sum('covers');
+
+document.getElementById('kpiRevenue').textContent = gbp.format(totalRevenue);
+document.getElementById('kpiLabour').textContent = (totalLabour / totalRevenue * 100).toFixed(1) + '%';
+document.getElementById('kpiRph').textContent = '£' + (totalRevenue / totalHours).toFixed(2);
+document.getElementById('kpiCph').textContent = (totalCovers / totalHours).toFixed(2);
+
+const ink = '#6b6660', accent = '#b84a1e', blue = '#1e4d6b', grid = '#e2ddd6';
+Chart.defaults.color = ink;
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+const labels = monthly.map(r => r.month);
+
+new Chart(document.getElementById('chartRevenue'), {
+  data: {
+    labels,
+    datasets: [
+      { type:'bar', label:'Revenue', data: monthly.map(r => r.revenue), backgroundColor: accent, borderRadius: 4 },
+      { type:'line', label:'Labour cost', data: monthly.map(r => r.labourCost), borderColor: blue, backgroundColor: blue, tension: .3, pointRadius: 3 }
+    ]
+  },
+  options: { maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } },
+    scales:{ y:{ ticks:{ callback: v => '£' + v.toLocaleString('en-GB') }, grid:{ color: grid } }, x:{ grid:{ display:false } } } }
+});
+
+new Chart(document.getElementById('chartLabourPct'), {
+  type:'line',
+  data: {
+    labels,
+    datasets: [
+      { label:'Labour cost %', data: monthly.map(r => +r.labourPct.toFixed(1)), borderColor: accent, backgroundColor: accent, tension:.3, pointRadius:3 },
+      { label:'Planning target (32%)', data: labels.map(() => 32), borderColor: blue, borderDash:[6,4], pointRadius:0 }
+    ]
+  },
+  options: { maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } },
+    scales:{ y:{ ticks:{ callback: v => v + '%' }, grid:{ color: grid } }, x:{ grid:{ display:false } } } }
+});
+
+new Chart(document.getElementById('chartRph'), {
+  type:'line',
+  data: { labels, datasets: [{ label:'Revenue per labour hour', data: monthly.map(r => +r.revPerHour.toFixed(2)), borderColor: blue, backgroundColor: blue, tension:.3, pointRadius:3 }] },
+  options: { maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+    scales:{ y:{ ticks:{ callback: v => '£' + v }, grid:{ color: grid } }, x:{ grid:{ display:false } } } }
+});
+
+new Chart(document.getElementById('chartShift'), {
+  type:'bar',
+  data: { labels: shifts.map(s => s.name), datasets: [{ label:'Covers per labour hour', data: shifts.map(s => s.coversPerHour), backgroundColor: [accent, blue, accent, blue], borderRadius: 4 }] },
+  options: { maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+    scales:{ y:{ beginAtZero:true, grid:{ color: grid } }, x:{ grid:{ display:false } } } }
+});
+
+document.getElementById('downloadCsv').addEventListener('click', () => {
+  const header = 'Month,Revenue,Labour hours,Labour cost,Covers,Labour cost %,Revenue per labour hour,Covers per labour hour';
+  const lines = monthly.map(r => [r.month, r.revenue, r.labourHours, r.labourCost, r.covers, r.labourPct.toFixed(1), r.revPerHour.toFixed(2), r.coversPerHour.toFixed(2)].join(','));
+  const blob = new Blob([[header, ...lines].join('\n')], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hospitality_sample_data.csv';
+  a.click();
+});
+</script>
+</body>
+</html>
